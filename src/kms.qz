@@ -50,10 +50,10 @@ class KMS
   # answer's text itself is not cleared). [inspect] leaves it out.
   data DecryptOutput(plaintext: Bytes::Secret, key_id: String, encryption_algorithm: String)
     # `#<AWS::KMS::DecryptOutput key_id>`.
-    def inspect -> String = "#<AWS::KMS::DecryptOutput #{key_id}>"
+    override def inspect -> String = "#<AWS::KMS::DecryptOutput #{key_id}>"
 
     # As [inspect].
-    def to_s -> String = inspect
+    override def to_s -> String = inspect
   end
 
   # `generate_data_key`'s answer: the key in plaintext, a
@@ -61,10 +61,10 @@ class KMS
   # key. [inspect] leaves the plaintext out.
   data DataKey(plaintext: Bytes::Secret, ciphertext_blob: Bytes, key_id: String)
     # `#<AWS::KMS::DataKey key_id>`.
-    def inspect -> String = "#<AWS::KMS::DataKey #{key_id}>"
+    override def inspect -> String = "#<AWS::KMS::DataKey #{key_id}>"
 
     # As [inspect].
-    def to_s -> String = inspect
+    override def to_s -> String = inspect
   end
 
   # `generate_data_key_without_plaintext`'s answer.
@@ -96,10 +96,10 @@ class KMS
   # when done.
   data RandomOutput(plaintext: Bytes::Secret)
     # `#<AWS::KMS::RandomOutput 32 bytes>`.
-    def inspect -> String = "#<AWS::KMS::RandomOutput #{plaintext.size} bytes>"
+    override def inspect -> String = "#<AWS::KMS::RandomOutput #{plaintext.size} bytes>"
 
     # As [inspect].
-    def to_s -> String = inspect
+    override def to_s -> String = inspect
   end
 
   @config: Config
@@ -121,10 +121,10 @@ class KMS
   def config -> Config = @config
 
   # `#<AWS::KMS https://kms.ap-northeast-1.amazonaws.com>`.
-  def inspect -> String = "#<AWS::KMS #{@endpoint}>"
+  override def inspect -> String = "#<AWS::KMS #{@endpoint}>"
 
   # As [inspect].
-  def to_s -> String = inspect
+  override def to_s -> String = inspect
 
   # `plaintext` (up to 4096 bytes) encrypted under `key_id` (an id, an
   # ARN, or `alias/name`), bound to `encryption_context`. A
@@ -493,9 +493,9 @@ class KMS
     end
 
     # `#<AWS::KMS::Envelope alias/app>`.
-    def inspect -> String = "#<AWS::KMS::Envelope #{key_id}>"
+    override def inspect -> String = "#<AWS::KMS::Envelope #{key_id}>"
 
     # As [inspect].
-    def to_s -> String = inspect
+    override def to_s -> String = inspect
   end
 end

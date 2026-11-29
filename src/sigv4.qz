@@ -155,10 +155,10 @@ module SigV4
     credentials: Credentials::Provider
   )
     # `#<AWS::SigV4::Signer kms us-east-1>`: not the provider's state.
-    def inspect -> String = "#<AWS::SigV4::Signer #{service} #{region}>"
+    override def inspect -> String = "#<AWS::SigV4::Signer #{service} #{region}>"
 
     # As [inspect].
-    def to_s -> String = inspect
+    override def to_s -> String = inspect
 
     # `request` signed now ([SigV4.sign]'s keywords but the three this
     # signer holds).
