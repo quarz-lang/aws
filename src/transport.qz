@@ -36,10 +36,10 @@ class Transport
     end
 
     # `#<AWS::Transport::Answer 200, 12 bytes>`: not the body.
-    def inspect -> String = "#<AWS::Transport::Answer #{status}, #{body.size} bytes>"
+    override def inspect -> String = "#<AWS::Transport::Answer #{status}, #{body.size} bytes>"
 
     # As [inspect].
-    def to_s -> String = inspect
+    override def to_s -> String = inspect
   end
 
   # :nodoc:

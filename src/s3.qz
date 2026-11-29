@@ -53,12 +53,12 @@ class S3
                           metadata: Hash[String, String], object_lock_mode: Symbol?, object_lock_retain_until_date: Time?,
                           object_lock_legal_hold: Bool?, checksum: Checksum?, checksum_verified: Bool)
     # Without the body: its size only.
-    def inspect -> String
+    override def inspect -> String
       "#<AWS::S3::GetObjectOutput #{body.size} bytes, etag: #{etag}, version_id: #{version_id.inspect}>"
     end
 
     # As [inspect].
-    def to_s -> String = inspect
+    override def to_s -> String = inspect
   end
 
   # `head_object`'s answer: the object's size (`Content-Length`), content
@@ -141,7 +141,7 @@ class S3
 
   # `#<AWS::S3 eu-west-1>` (and the endpoint, when overridden): not the
   # credentials' state.
-  def inspect -> String
+  override def inspect -> String
     if o = @override
       "#<AWS::S3 #{@config.region} #{o}>"
     else
@@ -150,7 +150,7 @@ class S3
   end
 
   # As [inspect].
-  def to_s -> String = inspect
+  override def to_s -> String = inspect
 
   # Writes `body` as the object `key` of `bucket`, in one PUT.
   #
