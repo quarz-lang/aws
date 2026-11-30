@@ -65,7 +65,7 @@ end
 
 module S3Fakes
   # A client of a stand-in S3 while the block runs.
-  def self.with(fake: FakeS3, retries: Int = 3, &: (AWS::S3) -> Void) -> Void
+  def self.with(fake: FakeS3, retries: Int = 3, &: (AWS::S3) -> Void)
     server = HTTP::Server.new(fake.handler, host: "127.0.0.1", port: 0)
     Task.scope do |scope|
       scope.spawn { server.serve }
@@ -79,7 +79,6 @@ module S3Fakes
         server.shutdown
       end
     end
-    nil
   end
 end
 

@@ -165,7 +165,7 @@ class Transport
 
   # Waits before retry `attempt` (from 0): a random time up to
   # `min(retry_cap, retry_base * 2**attempt)`.
-  private def backoff(attempt: Int) -> Void
+  private def backoff(attempt: Int)
     cap = @config.retry_cap.to_ms
     ceiling = @config.retry_base.to_ms
     attempt.times { ceiling = ceiling * 2 if ceiling < cap }

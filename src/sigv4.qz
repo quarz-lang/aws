@@ -249,7 +249,7 @@ module SigV4
   # :nodoc:
   # A `Content-Length` the request carries is signed: it must be what the
   # client will send (the body's size; a streamed body is sent chunked).
-  def self.check_length(request: HTTP::Client::Request) -> Void
+  def self.check_length(request: HTTP::Client::Request)
     given = request.headers["content-length"]
     return if given.nil?
     size = case request.body

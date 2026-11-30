@@ -185,7 +185,7 @@ end
 
 module KMSFakes
   # A client of a fake KMS while the block runs.
-  def self.with(fake: FakeKMS, retries: Int = 3, &: (AWS::KMS) -> Void) -> Void
+  def self.with(fake: FakeKMS, retries: Int = 3, &: (AWS::KMS) -> Void)
     server = HTTP::Server.new(fake.handler, host: "127.0.0.1", port: 0)
     Task.scope do |scope|
       scope.spawn { server.serve }
@@ -199,7 +199,6 @@ module KMSFakes
         server.shutdown
       end
     end
-    nil
   end
 end
 

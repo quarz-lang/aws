@@ -57,7 +57,7 @@ module XML
   # Walks `xml`, calling the block at the end of each element with its
   # parents' qualified names, its local name and its text (stripped; ""
   # for an empty element). Raises [Refused] on what it does not read.
-  def self.walk(xml: String, &: (Array[String], String, String) -> Void) -> Void
+  def self.walk(xml: String, &: (Array[String], String, String) -> Void)
     # (Walked once, by bytes: the syntax looked for is ASCII, which never
     # occurs inside a UTF-8 sequence, so a cut there is a character
     # boundary. Indexing the String by character costs the position, and
@@ -120,7 +120,6 @@ module XML
     end
     XML.refuse("no root element") unless rooted
     XML.refuse("unclosed elements") unless stack.empty?
-    nil
   end
 
   # :nodoc:
