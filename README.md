@@ -87,6 +87,7 @@ keys.inspect                       # => "#<AWS::Credentials::Keys ASIA... expire
   provider meets is an [AWS::CredentialsError]; none follows redirects.
 - `inspect` of a provider names it (`#<AWS::Credentials environment>`),
   never what it holds.
+- The providers' own requests (the container and instance endpoints, STS) are made in `Trace.quiet` (aws#49). They're no operation of the application's: a trace no longer shows, say, a `GET http://169.254.170.2/v2/credentials/<id>` beside the service call it was made for. Their time stays in the enclosing operation, and they carry no `traceparent`. A failed refresh still raises into that operation.
 - STS is reached at `AWS_ENDPOINT_URL_STS` or `AWS_ENDPOINT_URL` when
   set, else its regional endpoint (`AWS_REGION`, `AWS_DEFAULT_REGION`,
   the profile's `region`), the global one without a region.

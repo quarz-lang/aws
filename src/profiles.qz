@@ -148,14 +148,17 @@ module STS
       req = SigV4.sign(req, service: "sts", region: region || "us-east-1", credentials: k)
     end
     action = params["Action"]
-    status, body = begin
-                     res = http.request(req)
-                     [res.status, res.body.read(max: Credentials::MAX_ANSWER_BYTES)]
-                   rescue HTTP::Client::ResponseTooLarge
-                     raise CredentialsError.new("STS #{action} answered more than #{Credentials::MAX_ANSWER_BYTES} bytes")
-                   rescue HTTP::Client::Error => e
-                     raise CredentialsError.new("STS #{action} could not be reached (#{e.class.name}: #{e.message})")
-                   end
+    # (In `Trace.quiet`, as `Credentials.fetch`: aws#49.)
+    status, body = Trace.quiet do
+      begin
+        res = http.request(req)
+        [res.status, res.body.read(max: Credentials::MAX_ANSWER_BYTES)]
+      rescue HTTP::Client::ResponseTooLarge
+        raise CredentialsError.new("STS #{action} answered more than #{Credentials::MAX_ANSWER_BYTES} bytes")
+      rescue HTTP::Client::Error => e
+        raise CredentialsError.new("STS #{action} could not be reached (#{e.class.name}: #{e.message})")
+      end
+    end
     unless status >= 200 && status <= 299
       f: Hash[String, String] = begin
                                   XML.fields(body, ["Code", "Message"])
