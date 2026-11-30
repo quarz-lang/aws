@@ -125,6 +125,36 @@ Tested against the official SigV4 test suite (`test/fixtures/sigv4/`,
 from awslabs/aws-c-auth, Apache-2.0) at every stage, the S3
 documentation's examples, and fake endpoints for every provider.
 
+#### Signing OpenTelemetry exports (CloudWatch's OTLP endpoint)
+
+The [otel](https://github.com/quarz-lang/otel) cog sends traces to
+`https://xray.REGION.amazonaws.com/v1/traces` when each attempt is
+signed for `xray` through its `prepare:` keyword. Neither cog depends on
+the other: the application joins them.
+
+```crystal
+region = ENV["AWS_REGION"]
+signer = AWS::SigV4::Signer.new("xray", region, AWS::Credentials.default)
+otel = OTel::Subscriber.from_env(endpoint: "https://xray.#{region}.amazonaws.com/v1/traces",
+                                 max_export_bytes: 5_000_000,
+                                 prepare: ->(r: HTTP::Client::Request) { signer.sign(r) })
+```
+
+otel calls `prepare` in its batch task, once per attempt over the same
+body, so a retry is signed with a fresh date. The provider fetches and
+refreshes the keys there, never in the application's tasks.
+
+A provider that cannot give keys raises [AWS::CredentialsError]. otel
+counts that export as failed, without a retry, and reports only the
+class.
+
+The account needs
+[Transaction Search](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Transaction-Search.html)
+enabled, and the role `xray:PutTraceSegments`: the endpoint "is
+authorized as `xray:PutTraceSegments`"
+([bearer token authentication for traces](https://docs.aws.amazon.com/xray/latest/devguide/xray-opentelemetry-bearer-token.html)).
+otel's README has the limits and the API-key alternative.
+
 ### Configuration
 
 ```crystal
