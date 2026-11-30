@@ -1,0 +1,79 @@
+require "test"
+
+# A provider whose keys are numbered by the calls and stale at once (they
+# expire in 4 minutes, within the refresh margin), so that each signing
+# after `RETRY_AFTER` refreshes them.
+data Rotating(calls: Atom[Int])
+  include AWS::Credentials::Provider
+
+  def get -> AWS::Credentials::Keys
+    n = calls.update { |c| c + 1 }
+    AWS::Credentials::Keys.new("AKID#{n}", Bytes::Secret.of("secret#{n}".to_bytes), nil, Time.now + 4.minutes)
+  end
+
+  def name -> String = "rotating"
+end
+
+# Signing an OTLP/HTTP export for CloudWatch's traces endpoint (service
+# `xray`), as otel's `prepare:` does once per attempt.
+class OTLPSigningTest < Test::Case
+  BODY = "{\"resourceSpans\":[]}"
+  URL = "https://xray.us-east-1.amazonaws.com/v1/traces"
+
+  def keys -> AWS::Credentials::Keys
+    AWS::Credentials::Keys.new("AKIDEXAMPLE", Bytes::Secret.of("wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY".to_bytes))
+  end
+
+  def post -> HTTP::Client::Request
+    HTTP::Client::Request.post(URL, body: BODY, content_type: "application/json")
+  end
+
+  # The signature computed apart from this cog (Python's hashlib and hmac
+  # over the specification's canonical request), and SigV4.parts giving
+  # the same stages.
+  def test_an_otlp_post_signed_for_xray
+    t = Time.utc(2026, 11, 30, 12, 0, 0)
+    signed = AWS::SigV4.sign(post, service: "xray", region: "us-east-1", credentials: keys, time: t)
+    sig = "6442a6ab5407a0504900e9f8aeddd0a2de8077b558eb37948fd8bbb7fd5ff424"
+    assert_equal("AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20261130/us-east-1/xray/aws4_request, " +
+                 "SignedHeaders=content-type;host;x-amz-date, Signature=#{sig}", signed.headers["authorization"])
+    assert_equal("20261130T120000Z", signed.headers["x-amz-date"])
+    # (No X-Amz-Content-Sha256: only S3 wants it.)
+    assert_nil(signed.headers["x-amz-content-sha256"])
+    hash = "57bc3a530fb2531e27616aa44e504e044b9d41aea1c0f16b843d1fddb58a1cb9"
+    parts = AWS::SigV4.parts("POST", URI.parse(URL), signed.headers, hash, service: "xray", region: "us-east-1",
+                             credentials: keys, time: t)
+    assert_equal("POST\n/v1/traces\n\ncontent-type:application/json\nhost:xray.us-east-1.amazonaws.com\n" +
+                 "x-amz-date:20261130T120000Z\n\ncontent-type;host;x-amz-date\n#{hash}", parts.canonical_request)
+    assert_equal(sig, parts.signature)
+  end
+
+  # One task signing attempt after attempt while the provider refreshes:
+  # each attempt is signed with the keys of that moment, its date and
+  # signature its own, over the unchanged request; the request handed in
+  # is never changed.
+  def test_a_signer_signs_each_attempt_while_keys_refresh
+    calls = Atom[Int].new(0)
+    cached = AWS::Credentials::Cached.new(Rotating.new(calls))
+    signer = AWS::SigV4::Signer.new("xray", "us-east-1", cached)
+    req = post
+    [1, 2, 3].each do |n|
+      # (Past RETRY_AFTER: the stale keys are refreshed by this call.)
+      cached.tried_at.set(Time.now - 11.seconds)
+      signed = signer.sign(req)
+      a = signed.headers["authorization"].as(String)
+      assert_true(a.start_with?("AWS4-HMAC-SHA256 Credential=AKID#{n}/"), a)
+      d = signed.headers["x-amz-date"].as(String)
+      at = Time.utc(d[0, 4].to_i, d[4, 2].to_i, d[6, 2].to_i, d[9, 2].to_i, d[11, 2].to_i, d[13, 2].to_i)
+      k = AWS::Credentials::Keys.new("AKID#{n}", Bytes::Secret.of("secret#{n}".to_bytes))
+      again = AWS::SigV4.sign(req, service: "xray", region: "us-east-1", credentials: k, time: at)
+      assert_equal(again.headers["authorization"], a)
+      assert_true(signed.body == HTTP::Content::Text.new(BODY))
+    end
+    assert_equal(3, calls.get)
+    assert_nil(req.headers["authorization"])
+    # Within RETRY_AFTER, the kept keys sign: no fetch.
+    signer.sign(req)
+    assert_equal(3, calls.get)
+  end
+end
