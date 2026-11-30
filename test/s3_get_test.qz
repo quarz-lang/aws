@@ -49,15 +49,14 @@ data FakeS3Get(seen: Atom[Array[GetSeen]], objects: Atom[Hash[String, StoredObje
     res
   end
 
-  def put(path: String, body: Bytes, headers: Array[Array[String]] = []) -> Void
+  def put(path: String, body: Bytes, headers: Array[Array[String]] = [])
     objects.update { |m| m.put(path, StoredObject.new(body, headers)) }
-    nil
   end
 end
 
 module S3GetFakes
   # A client of a stand-in while the block runs.
-  def self.with(fake: FakeS3Get, &: (AWS::S3) -> Void) -> Void
+  def self.with(fake: FakeS3Get, &: (AWS::S3) -> Void)
     server = HTTP::Server.new(fake.handler, host: "127.0.0.1", port: 0)
     Task.scope do |scope|
       scope.spawn { server.serve }
@@ -71,7 +70,6 @@ module S3GetFakes
         server.shutdown
       end
     end
-    nil
   end
 end
 

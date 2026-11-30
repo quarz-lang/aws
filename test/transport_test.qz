@@ -8,7 +8,7 @@ class TransportTest < Test::Case
 
   # A transport to a stand-in answering `size` bytes of `x` with
   # `status`, counting the requests, while the block runs.
-  def with_stand_in(status: Int, size: Int, &: (AWS::Transport, String, Atom[Int]) -> Void) -> Void
+  def with_stand_in(status: Int, size: Int, &: (AWS::Transport, String, Atom[Int]) -> Void)
     calls = Atom.new(0)
     handler = HTTP.handler do |_|
       calls.update { |c| c + 1 }
@@ -27,7 +27,6 @@ class TransportTest < Test::Case
         server.shutdown
       end
     end
-    nil
   end
 
   def error_of -> (Int, HTTP::Headers, String) -> AWS::ServiceError

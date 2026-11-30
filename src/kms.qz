@@ -464,7 +464,7 @@ class KMS
     # sealed value names the key to decrypt under, and one forged under
     # another key the caller may decrypt with would otherwise open, to a
     # plaintext of the forger's choosing.
-    private def accept!(arn: String) -> Void
+    private def accept!(arn: String)
       allowed_keys.each do |k|
         raise ArgumentError, "allowed_keys holds what is not a key ARN: #{k.inspect}" unless k.match?(KEY_ARN)
       end

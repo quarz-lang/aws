@@ -526,7 +526,7 @@ class S3
   # 63 characters, lower-case letters, digits, hyphens and dots, starting
   # and ending with a letter or a digit, no `..`, not an IP address's
   # form. (So no `/`, `@`, `:`, `?`, `#` or upper case reaches a URL.)
-  def self.check_bucket(name: String) -> Void
+  def self.check_bucket(name: String)
     ok = name.match?(/\A[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]\z/) && !name.include?("..") && !name.match?(/\A\d+\.\d+\.\d+\.\d+\z/)
     raise ArgumentError.new("not a bucket name S3 takes: #{name.inspect}") unless ok
   end
