@@ -324,7 +324,7 @@ module SigV4
         i += 1
       end
     end
-    out.to_bytes
+    out.drain
   end
 
   # :nodoc:
