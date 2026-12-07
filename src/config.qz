@@ -55,7 +55,7 @@ data Config(
       end
     end
     Config.new(region, Credentials.default(env), general ? URI.parse(general) : nil, Config.client, 3, 30.seconds,
-               100.milliseconds, 20.seconds, services.to_h)
+               100.milliseconds, 20.seconds, services.drain)
   end
 
   # :nodoc:

@@ -30,7 +30,7 @@ module XML
     XML.walk(xml) do |stack, name, text|
       out[name] = text if names.include?(name) && !out.key?(name) && XML.under?(stack, within)
     end
-    out.to_h
+    out.drain
   end
 
   # The elements named `element` (a local name) whose parents end with
@@ -44,7 +44,7 @@ module XML
     inside = within + [element]
     XML.walk(xml) do |stack, name, text|
       if name == element && XML.under?(stack, within)
-        found = found.push(current.to_h)
+        found = found.push(current.drain)
         current = Hash::Builder[String, String].new
       elsif names.include?(name) && !current.key?(name) && XML.under?(stack, inside)
         current[name] = text
@@ -85,7 +85,7 @@ module XML
           qname = tag[1, tag.size - 1].strip
           XML.refuse("an unbalanced </#{qname}>") if stack.empty? || stack.last != qname
           stack = stack.take(stack.size - 1)
-          yield stack, XML.local(qname), text.to_s.strip
+          yield stack, XML.local(qname), text.drain.strip
           text = String::Builder.new
         else
           empty = tag.end_with?("/")

@@ -103,7 +103,7 @@ module Profiles
       next if eq.empty?
       out[c] = (out[c]? || {}).merge({k.strip.downcase => v.strip})
     end
-    out.to_h
+    out.drain
   end
 
   # :nodoc:
