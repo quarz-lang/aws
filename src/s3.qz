@@ -449,7 +449,7 @@ class S3
         i += 1
       end
     end
-    b.to_bytes.decode?
+    b.drain.decode?
   end
 
   # :nodoc:
