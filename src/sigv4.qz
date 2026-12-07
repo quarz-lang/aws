@@ -347,13 +347,13 @@ module SigV4
         out << "%" << "0123456789ABCDEF"[c / 16] << "0123456789ABCDEF"[c % 16]
       end
     end
-    out.to_s
+    out.drain
   end
 
   # :nodoc:
   def self.hex(bytes: Bytes) -> String
     out = String::Builder.new
     bytes.each { |b| out << "0123456789abcdef"[b / 16] << "0123456789abcdef"[b % 16] }
-    out.to_s
+    out.drain
   end
 end
